@@ -1,0 +1,93 @@
+#include <SFML/Graphics.hpp>
+#include <SFML/Graphics/CircleShape.hpp>
+#include <SFML/Graphics/RectangleShape.hpp>
+#include <SFML/System/Vector2.hpp>
+#include <iostream>
+#include <cmath>
+
+// global variables
+// constants
+const unsigned int framerate = 60;
+const float padWidth = 30;
+const float padheight = 150;
+const sf::Vector2f VecPadA(padWidth, padheight);
+const sf::Vector2f VecPadB(padWidth, padheight);
+const float ballrad = 30;
+
+// Window
+unsigned int windowx = 1200;
+unsigned int windowy = 800;
+
+// Ball
+float ballspdx = 14;
+float ballspdy = sqrt(256 - (ballspdx * ballspdx));
+float ballx = static_cast<float>(windowx) / 2 - ballrad;
+float bally = static_cast<float>(windowy)  /2 - ballrad;
+
+// Pads
+float padXA = 2 *padWidth;
+float padXB = windowx - 2 * padWidth;
+float padYA = static_cast<float>(windowy) / 2 - padheight / 2;
+float padYB = static_cast<float>(windowy) / 2 - padheight / 2;
+
+// void function for ball movement per tick
+void balltick(sf::CircleShape ball) {
+    float circlex = ball.getPosition().x;
+    float circley = ball.getPosition().y;
+
+    if (circlex > windowx - ballrad * 2 || circlex < 0) {
+        ballspdx *= -1;
+    }
+    ballx += ballspdx;
+    bally += ballspdy;
+    ball.setPosition(ballx, bally);
+}
+
+// main
+int main() {
+    sf::RenderWindow window(sf::VideoMode({windowx, windowy}), "Pong SFML");
+    window.setFramerateLimit(framerate);
+
+    // game loop
+    while (window.isOpen()) {
+        if (ballspdy > 12) {
+            ballspdy = 12;
+        }
+        std::cout << ballspdy;
+        sf::Event event;
+
+        // creating shape(s)
+        // bal
+        sf::CircleShape circle(ballrad);
+        circle.setPosition(ballx, bally);
+
+        // paddle A
+        sf::RectangleShape padA(VecPadA);
+        padA.setPosition(padXA, padYA);
+
+        // paddle B
+        sf::RectangleShape padB(VecPadB);
+        padB.setPosition(padXB, padYB);
+
+        // update function(s)
+        balltick(circle);
+
+        // Close event handling
+        while (window.pollEvent(event)) {
+            if (event.type == sf::Event::Closed) {
+                window.close();
+            }
+        }
+
+        // draw calls
+        window.clear();
+
+        window.draw(circle);
+        window.draw(padA);
+        window.draw(padB);
+        window.display();
+    }
+    // remember this is C++
+    std::cout << "Done!\n";
+    return 0;
+}
