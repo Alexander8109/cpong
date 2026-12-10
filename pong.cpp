@@ -57,6 +57,7 @@ void balltick(sf::CircleShape& ball) {
 }
 std::vector<sf::RectangleShape> stripes;
 
+// If you run this multiple times I will salt your fields and kidnap your firstborn
 void drawCenterLine(sf::RenderWindow& window) {
     int stripeLength = 80;
     int lineBreak = 50;
@@ -70,6 +71,7 @@ void drawCenterLine(sf::RenderWindow& window) {
     }
 }
 
+// This moves pads, it looks like diarrhea
 void movePads(sf::RectangleShape& padA, sf::RectangleShape& padB, unsigned int padSpeed) {
     sf::Vector2f posA = padA.getPosition();
     sf::Vector2f posB = padB.getPosition();
@@ -93,7 +95,6 @@ void movePads(sf::RectangleShape& padA, sf::RectangleShape& padB, unsigned int p
     padB.setPosition(posB.x, posB.y);
 }
 
-// main
 int main() {
     sf::RenderWindow window(sf::VideoMode(windowx, windowy), "Pong SFML");
     window.setFramerateLimit(framerate); // ik weet, physics locked op fps is slecht maar als je hier geen steady 60 in haalt is dat jouw schuld
@@ -104,15 +105,12 @@ int main() {
     sf::CircleShape circle(ballrad);
     circle.setPosition(ballx, bally);
 
-    // paddle A
     sf::RectangleShape padA(padVec);
     padA.setPosition(padXA, padYinit);
-
-    // paddle B
     sf::RectangleShape padB(padVec);
     padB.setPosition(padXB, padYinit);
 
-    // game loop
+    // actual feckin game loop
     while (window.isOpen()) {
         ballspdy = std::clamp(ballspdy, -8.0f, 8.0f);
 
