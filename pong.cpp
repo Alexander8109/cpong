@@ -26,10 +26,9 @@ float ballx = static_cast<float>(windowx) / 2 - ballrad;
 float bally = static_cast<float>(windowy)  /2 - ballrad;
 
 // Pads
-float padXA = 2 *padWidth;
+float padXA = padWidth;
 float padXB = windowx - 2 * padWidth;
-float padYA = static_cast<float>(windowy) / 2 - padHeight / 2;
-float padYB = static_cast<float>(windowy) / 2 - padHeight / 2;
+float padYinit = static_cast<float>(windowy) / 2 - padHeight / 2;
 
 // void function for ball movement per tick
 void balltick(sf::CircleShape& ball) {
@@ -60,8 +59,8 @@ void balltick(sf::CircleShape& ball) {
 
 // main
 int main() {
-    sf::RenderWindow window(sf::VideoMode({windowx, windowy}), "Pong SFML");
-    window.setFramerateLimit(framerate);
+    sf::RenderWindow window(sf::VideoMode(windowx, windowy), "Pong SFML");
+    window.setFramerateLimit(framerate); // Yes I know locking physics to framerate is bad but if your PC can't run this at 60fps that's on you
 
     // creating shape(s)
     // bal
@@ -70,11 +69,11 @@ int main() {
 
     // paddle A
     sf::RectangleShape padA(padVec);
-    padA.setPosition(padXA, padYA);
+    padA.setPosition(padXA, padYinit);
 
     // paddle B
     sf::RectangleShape padB(padVec);
-    padB.setPosition(padXB, padYB);
+    padB.setPosition(padXB, padYinit);
 
     // game loop
     while (window.isOpen()) {
@@ -87,15 +86,15 @@ int main() {
 
         sf::Event event;
 
-        // update function(s)
-        balltick(circle);
-
         // Close event handling
         while (window.pollEvent(event)) {
             if (event.type == sf::Event::Closed) {
                 window.close();
             }
         }
+
+        // update function(s)
+        balltick(circle);
 
         // draw calls
         window.clear();
