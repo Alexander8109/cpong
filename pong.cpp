@@ -4,6 +4,7 @@
 #include <SFML/System/Vector2.hpp>
 #include <iostream>
 #include <cmath>
+#include <algorithm>
 
 // global variables
 // constants
@@ -19,7 +20,7 @@ unsigned int windowx = 1200;
 unsigned int windowy = 800;
 
 // Ball
-float ballspdx = 14;
+float ballspdx = 6;
 float ballspdy = sqrt(256 - (ballspdx * ballspdx));
 float ballx = static_cast<float>(windowx) / 2 - ballrad;
 float bally = static_cast<float>(windowy)  /2 - ballrad;
@@ -31,13 +32,25 @@ float padYA = static_cast<float>(windowy) / 2 - padheight / 2;
 float padYB = static_cast<float>(windowy) / 2 - padheight / 2;
 
 // void function for ball movement per tick
-void balltick(sf::CircleShape ball) {
+void balltick(sf::CircleShape& ball) {
     float circlex = ball.getPosition().x;
     float circley = ball.getPosition().y;
 
-    if (circlex > windowx - ballrad * 2 || circlex < 0) {
+    // X axis
+    if (circlex > windowx - ballrad * 2) {
+        ballx = windowx - ballrad * 2;
+        ballspdx *= -1;
+    } else if (circlex < 0) {
+        ballx = 0;
         ballspdx *= -1;
     }
+    // Y axis
+    if (circley > windowy - ballrad * 2) {
+        ballspdy *= -1;
+    } else if (circley < 0) {
+        ballspdy *= -1;
+    }
+
     ballx += ballspdx;
     bally += ballspdy;
     ball.setPosition(ballx, bally);
@@ -48,26 +61,29 @@ int main() {
     sf::RenderWindow window(sf::VideoMode({windowx, windowy}), "Pong SFML");
     window.setFramerateLimit(framerate);
 
+    // creating shape(s)
+    // bal
+    sf::CircleShape circle(ballrad);
+    circle.setPosition(ballx, bally);
+
+    // paddle A
+    sf::RectangleShape padA(VecPadA);
+    padA.setPosition(padXA, padYA);
+
+    // paddle B
+    sf::RectangleShape padB(VecPadB);
+    padB.setPosition(padXB, padYB);
+
     // game loop
     while (window.isOpen()) {
-        if (ballspdy > 12) {
-            ballspdy = 12;
+        ballspdy = std::clamp(ballspdy, -8.0f, 8.0f);
+        if (ballspdx > 0) {
+            ballspdx = sqrt(256 - (ballspdy * ballspdy));
+        } else {
+            ballspdx = -sqrt(256 - (ballspdy * ballspdy));
         }
-        std::cout << ballspdy;
+
         sf::Event event;
-
-        // creating shape(s)
-        // bal
-        sf::CircleShape circle(ballrad);
-        circle.setPosition(ballx, bally);
-
-        // paddle A
-        sf::RectangleShape padA(VecPadA);
-        padA.setPosition(padXA, padYA);
-
-        // paddle B
-        sf::RectangleShape padB(VecPadB);
-        padB.setPosition(padXB, padYB);
 
         // update function(s)
         balltick(circle);
