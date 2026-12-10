@@ -1,10 +1,8 @@
 #include <SFML/Graphics.hpp>
-#include <SFML/Graphics/CircleShape.hpp>
-#include <SFML/Graphics/RectangleShape.hpp>
-#include <SFML/System/Vector2.hpp>
 #include <iostream>
 #include <cmath>
 #include <algorithm>
+#include <vector>
 
 // global variables
 // constants
@@ -17,10 +15,10 @@ const float padWidth = 30;
 const float padHeight = 150;
 const sf::Vector2f padVec(padWidth, padHeight);
 // Ball
-const float ballrad = 30;
+const float ballrad = 24;
 
 // Ball
-float ballspdx = 6;
+float ballspdx = 12;
 float ballspdy = sqrt(256 - (ballspdx * ballspdx));
 float ballx = static_cast<float>(windowx) / 2 - ballrad;
 float bally = static_cast<float>(windowy)  /2 - ballrad;
@@ -31,6 +29,7 @@ float padXB = windowx - 2 * padWidth;
 float padYinit = static_cast<float>(windowy) / 2 - padHeight / 2;
 
 // void function for ball movement per tick because we like ticking balls
+// I know it's not supposed to bounce off the vertical edges but if I don't do that it will leave the chat while testing
 void balltick(sf::CircleShape& ball) {
     float circlex = ball.getPosition().x;
     float circley = ball.getPosition().y;
@@ -56,6 +55,43 @@ void balltick(sf::CircleShape& ball) {
     circley += ballspdy;
     ball.setPosition(circlex, circley);
 }
+std::vector<sf::RectangleShape> stripes;
+
+void drawCenterLine(sf::RenderWindow& window) {
+    int stripeLength = 80;
+    int lineBreak = 50;
+    int windowHeight = window.getSize().y;
+
+    for (int y = lineBreak; y + stripeLength <= windowHeight; y += stripeLength + lineBreak) {
+        sf::RectangleShape stripe(sf::Vector2f(20, stripeLength));
+        stripe.setPosition(static_cast<float>(windowx) / 2, y);
+
+        stripes.push_back(stripe);
+    }
+}
+
+void movePads(sf::RectangleShape& padA, sf::RectangleShape& padB, unsigned int padSpeed) {
+    sf::Vector2f posA = padA.getPosition();
+    sf::Vector2f posB = padB.getPosition();
+
+    if (sf::Keyboard::isKeyPressed(sf::Keyboard::Key::W)) {
+        posA.y -= padSpeed;
+    }
+    if (sf::Keyboard::isKeyPressed(sf::Keyboard::Key::S)) {
+        posA.y += padSpeed;
+    }
+    if (sf::Keyboard::isKeyPressed(sf::Keyboard::Key::Up)) {
+        posB.y -= padSpeed;
+    }
+    if (sf::Keyboard::isKeyPressed(sf::Keyboard::Key::Down)) {
+        posB.y += padSpeed;
+    }
+    posA.y = std::clamp(posA.y, 0.f, windowy - padHeight);
+    posB.y = std::clamp(posB.y, 0.f, windowy - padHeight);
+
+    padA.setPosition(posA.x, posA.y);
+    padB.setPosition(posB.x, posB.y);
+}
 
 // main
 int main() {
@@ -63,6 +99,7 @@ int main() {
     window.setFramerateLimit(framerate); // ik weet, physics locked op fps is slecht maar als je hier geen steady 60 in haalt is dat jouw schuld
 
     // creating shape(s)
+    drawCenterLine(window);
     // bal
     sf::CircleShape circle(ballrad);
     circle.setPosition(ballx, bally);
@@ -78,6 +115,7 @@ int main() {
     // game loop
     while (window.isOpen()) {
         ballspdy = std::clamp(ballspdy, -8.0f, 8.0f);
+
         if (ballspdx > 0) {
             ballspdx = sqrt(256 - (ballspdy * ballspdy));
         } else {
@@ -94,10 +132,15 @@ int main() {
         }
 
         // update function(s)
+        movePads(padA, padB, 20);
         balltick(circle);
 
         // draw calls
         window.clear();
+        for (const auto& stripe : stripes)
+        {
+            window.draw(stripe);
+        }
 
         window.draw(circle);
         window.draw(padA);
