@@ -30,7 +30,7 @@ float padXA = padWidth;
 float padXB = windowx - 2 * padWidth;
 float padYinit = static_cast<float>(windowy) / 2 - padHeight / 2;
 
-// void function for ball movement per tick
+// void function for ball movement per tick because we like ticking balls
 void balltick(sf::CircleShape& ball) {
     float circlex = ball.getPosition().x;
     float circley = ball.getPosition().y;
@@ -60,7 +60,7 @@ void balltick(sf::CircleShape& ball) {
 // main
 int main() {
     sf::RenderWindow window(sf::VideoMode(windowx, windowy), "Pong SFML");
-    window.setFramerateLimit(framerate); // Yes I know locking physics to framerate is bad but if your PC can't run this at 60fps that's on you
+    window.setFramerateLimit(framerate); // ik weet, physics locked op fps is slecht maar als je hier geen steady 60 in haalt is dat jouw schuld
 
     // creating shape(s)
     // bal
